@@ -178,6 +178,8 @@ from app.api.v1.quantitative import router as quant_router
 from app.api.v1.hft import router as hft_router
 from app.api.v1.defi import router as defi_router
 from app.api.v1.oms import router as oms_router
+from app.api.v1.realtime import router as realtime_router
+from app.api.v1.user import router as user_router
 
 app.include_router(trading_router, prefix="/api/v1/trading", tags=["trading"])
 app.include_router(risk_router, prefix="/api/v1/risk", tags=["risk-management"])
@@ -186,6 +188,8 @@ app.include_router(quant_router, prefix="/api/v1/quant", tags=["quantitative-ana
 app.include_router(hft_router, prefix="/api/v1/hft", tags=["high-frequency-trading"])
 app.include_router(defi_router, prefix="/api/v1", tags=["defi-optimization"])
 app.include_router(oms_router, prefix="/api/v1", tags=["order-management-system"])
+app.include_router(realtime_router, prefix="/api/v1/realtime", tags=["real-time-data"])
+app.include_router(user_router, prefix="/api/v1/user", tags=["user-management"])
 
 
 @app.get("/")

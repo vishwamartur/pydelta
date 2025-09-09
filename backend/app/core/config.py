@@ -24,12 +24,19 @@ class Settings(BaseSettings):
     DATABASE_USER: str = "trading_user"
     DATABASE_PASSWORD: str = "trading_password"
 
-    # Delta Exchange API
+    # Delta Exchange API - LIVE PRODUCTION CREDENTIALS
+    # Account: icy-moon-91536944
     DELTA_API_KEY: str = ""
     DELTA_API_SECRET: str = ""
-    DELTA_BASE_URL: str = "https://api.delta.exchange"
-    DELTA_WS_URL: str = "wss://socket.delta.exchange"
+    DELTA_EXCHANGE_API_KEY: str = ""
+    DELTA_EXCHANGE_API_SECRET: str = ""
+    DELTA_ACCOUNT_USERNAME: str = ""
+    DELTA_BASE_URL: str = "https://api.india.delta.exchange"
+    DELTA_EXCHANGE_BASE_URL: str = "https://api.india.delta.exchange"
+    DELTA_API_URL: str = "https://api.india.delta.exchange"
+    DELTA_WS_URL: str = "wss://socket.india.delta.exchange"
     DELTA_TESTNET: bool = False
+    DELTA_PRODUCTION_MODE: bool = True
 
     # Trading Configuration
     TRADING_ENABLED: bool = True
@@ -50,9 +57,9 @@ class Settings(BaseSettings):
     REDIS_DB: int = 0
     REDIS_PASSWORD: Optional[str] = None
 
-    # Application Configuration
-    ENVIRONMENT: str = "development"
-    DEBUG: bool = True
+    # Application Configuration - PRODUCTION MODE
+    ENVIRONMENT: str = "production"
+    DEBUG: bool = False
     LOG_LEVEL: str = "INFO"
     API_V1_STR: str = "/api/v1"
 

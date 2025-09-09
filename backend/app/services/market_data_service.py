@@ -135,6 +135,16 @@ class MarketDataService(LoggerMixin):
     async def _store_market_data(self, symbol: str, ticker_data: Dict[str, Any]) -> None:
         """Store market data in database."""
         try:
+            # Check if ticker_data is None or empty
+            if not ticker_data:
+                self.logger.warning(f"Received null/empty ticker data for {symbol}, skipping storage")
+                return
+
+            # Validate that ticker_data is a dictionary
+            if not isinstance(ticker_data, dict):
+                self.logger.warning(f"Invalid ticker data format for {symbol}: {type(ticker_data)}, skipping storage")
+                return
+
             market_data = MarketData(
                 symbol=symbol,
                 price=Decimal(str(ticker_data.get("close", 0))),
@@ -148,6 +158,7 @@ class MarketDataService(LoggerMixin):
 
             self.db.add(market_data)
             self.db.commit()
+            self.logger.info(f"Successfully stored market data for {symbol}")
 
         except Exception as e:
             self.logger.error(f"Failed to store market data for {symbol}: {str(e)}")

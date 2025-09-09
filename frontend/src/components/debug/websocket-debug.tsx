@@ -44,10 +44,6 @@ export function WebSocketDebug() {
   }, [connectionError])
 
   const handleConnect = () => {
-    if (!token) {
-      addLog('No authentication token available')
-      return
-    }
     addLog('Attempting to connect...')
     connect()
   }

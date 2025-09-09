@@ -1,18 +1,14 @@
 'use client'
 
-import { useEffect } from 'react'
-import { useWebSocketStore } from '@/lib/stores/websocket-store'
+import { useAutoConnect } from '@/hooks/use-auto-connect'
 import { Dashboard } from '@/components/dashboard/dashboard'
 
-export default function HomePage() {
-  const { connect, isConnected } = useWebSocketStore()
+// Disable static generation for this page
+export const dynamic = 'force-dynamic'
 
-  useEffect(() => {
-    // Connect to WebSocket automatically on app load
-    if (!isConnected) {
-      connect()
-    }
-  }, [isConnected, connect])
+export default function HomePage() {
+  // Auto-connect to live trading services
+  useAutoConnect()
 
   return <Dashboard />
 }

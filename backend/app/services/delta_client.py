@@ -73,14 +73,18 @@ class DeltaExchangeClient(LoggerMixin):
 
         url = f"{self.base_url}{endpoint}"
         body = ""
+        signature_path = endpoint
 
         if method.upper() == "GET" and params:
-            url += "?" + urlencode(params)
+            query_string = urlencode(params)
+            url += "?" + query_string
+            # For signature generation, include the query string in the path
+            signature_path = endpoint + "?" + query_string
         elif data:
             import json
             body = json.dumps(data)
 
-        headers = self._get_headers(method.upper(), endpoint, body)
+        headers = self._get_headers(method.upper(), signature_path, body)
 
         try:
             self.logger.info(f"Making {method} request to {endpoint}")
@@ -119,9 +123,17 @@ class DeltaExchangeClient(LoggerMixin):
         response = await self._make_request("GET", "/v2/wallet/balances")
         return response.get("result", [])
 
-    async def get_positions(self) -> List[Dict[str, Any]]:
+    async def get_positions(self, underlying_asset_symbol: str = None) -> List[Dict[str, Any]]:
         """Get open positions."""
-        response = await self._make_request("GET", "/v2/positions")
+        params = {}
+        if underlying_asset_symbol:
+            params["underlying_asset_symbol"] = underlying_asset_symbol
+        else:
+            # Get all positions by using a common underlying asset
+            # For crypto trading, we'll use BTC as default
+            params["underlying_asset_symbol"] = "BTC"
+
+        response = await self._make_request("GET", "/v2/positions", params=params)
         return response.get("result", [])
 
     # Market Data Methods

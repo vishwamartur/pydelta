@@ -14,6 +14,7 @@ from app.services.env_auth_service import (
     get_trading_config
 )
 from app.services.delta_exchange_service import DeltaExchangeService
+from app.services.delta_client import DeltaExchangeClient
 import structlog
 
 logger = structlog.get_logger(__name__)
@@ -113,11 +114,15 @@ async def get_account_balance(
         
         balances = []
         for balance in balance_data.get("result", []):
+            # Handle nested asset structure from Delta Exchange API
+            asset_info = balance.get("asset", {})
+            currency = asset_info.get("symbol", "UNKNOWN") if isinstance(asset_info, dict) else str(asset_info)
+
             balances.append(BalanceResponse(
-                currency=balance["asset"],
-                available_balance=float(balance["available_balance"]),
-                total_balance=float(balance["balance"]),
-                reserved_balance=float(balance["reserved_balance"])
+                currency=currency,
+                available_balance=float(balance.get("available_balance", 0)),
+                total_balance=float(balance.get("balance", 0)),
+                reserved_balance=float(balance.get("reserved_balance", 0))
             ))
         
         return balances
@@ -142,30 +147,31 @@ async def get_positions(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Trading access not configured"
             )
-        
+
         credentials = get_delta_credentials()
-        delta_service = DeltaExchangeService(
+
+        # Use the fixed DeltaExchangeClient instead of DeltaExchangeService
+        async with DeltaExchangeClient(
             api_key=credentials["api_key"],
             api_secret=credentials["api_secret"]
-        )
-        
-        # Get positions from Delta Exchange
-        positions_data = await delta_service.get_positions()
-        
+        ) as delta_client:
+            # Get positions from Delta Exchange with the fixed client
+            positions_data = await delta_client.get_positions()
+
         positions = []
-        for position in positions_data.get("result", []):
-            if float(position["size"]) != 0:  # Only return non-zero positions
+        for position in positions_data:
+            if float(position.get("size", 0)) != 0:  # Only return non-zero positions
                 positions.append(PositionResponse(
-                    symbol=position["product"]["symbol"],
-                    size=float(position["size"]),
-                    entry_price=float(position["entry_price"] or 0),
-                    mark_price=float(position["mark_price"] or 0),
-                    unrealized_pnl=float(position["unrealized_pnl"] or 0),
-                    leverage=int(position["leverage"] or 1)
+                    symbol=position.get("product", {}).get("symbol", "UNKNOWN"),
+                    size=float(position.get("size", 0)),
+                    entry_price=float(position.get("entry_price", 0) or 0),
+                    mark_price=float(position.get("mark_price", 0) or 0),
+                    unrealized_pnl=float(position.get("unrealized_pnl", 0) or 0),
+                    leverage=int(position.get("leverage", 1) or 1)
                 ))
-        
+
         return positions
-        
+
     except Exception as e:
         logger.error(f"Failed to get positions: {e}")
         raise HTTPException(
